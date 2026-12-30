@@ -1,0 +1,6 @@
+{
+  "name": "TravelDesk",
+  "description": "Book buses, cars, and vans across India and Nepal with real-time booking requests, operator dispatch, and installable offline support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,224 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile storing verified identity and contact details.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Customer display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Verified account email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24,
+          "pattern": "^[0-9+\\-\\s()]{0,24}$",
+          "description": "Optional contact phone number for travel dispatch."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer"],
+          "description": "Standard account role. Operator privileges are governed exclusively by /admins/{uid}."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "phone", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Read-only operator allowlist record managed out-of-band.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Operator Firebase UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Operator verified email."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["operator", "owner"],
+          "description": "Elevated operator role."
+        }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "BookingRequest": {
+      "title": "BookingRequest",
+      "description": "India and Nepal bus, car, or van booking request submitted by a customer and managed by operators.",
+      "type": "object",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^TD-[A-Z0-9]{6}$",
+          "description": "Human-readable booking reference code."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the customer who submitted the request."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Traveler full name."
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Verified traveler email address."
+        },
+        "contactPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^[0-9+\\-\\s()]{6,24}$",
+          "description": "Contact phone number for confirmation."
+        },
+        "vehicle": {
+          "type": "string",
+          "enum": ["Bus", "Car", "Van"],
+          "description": "Requested vehicle type."
+        },
+        "fromCity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Departure city in India or Nepal."
+        },
+        "toCity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Destination city in India or Nepal."
+        },
+        "travelDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Scheduled departure date (YYYY-MM-DD)."
+        },
+        "passengers": {
+          "type": "integer",
+          "description": "Number of passengers (1 to 50)."
+        },
+        "crossBorder": {
+          "type": "boolean",
+          "description": "Whether the trip crosses between India and Nepal."
+        },
+        "estimatedFareInr": {
+          "type": "integer",
+          "description": "Informational estimated fare quote in INR."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Optional pickup or itinerary notes from the traveler."
+        },
+        "operatorNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Internal operator dispatch or confirmation notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Cancelled"],
+          "description": "Current lifecycle status of the booking request."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest modification."
+        }
+      },
+      "required": [
+        "referenceCode",
+        "ownerId",
+        "customerName",
+        "customerEmail",
+        "contactPhone",
+        "vehicle",
+        "fromCity",
+        "toCity",
+        "travelDate",
+        "passengers",
+        "crossBorder",
+        "estimatedFareInr",
+        "notes",
+        "operatorNotes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private profile documents isolated strictly to the owning user or verified operators."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Read-only operator role records checked by Firestore rules for RBAC."
+    },
+    "/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/BookingRequest"
+      },
+      "description": "Customer booking requests scoped by ownerId with operator queue access for verified admins."
+    }
+  }
+}
